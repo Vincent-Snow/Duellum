@@ -27,8 +27,10 @@ class VictoryViewController: UIViewController {
             loser = self.loser else { return }
         if currentUser.nickname == winner.nickname {
             self.victoryImageView.image = UIImage(named: "VICTORYViewScreen")
+            self.winner = currentUser
         } else if currentUser.nickname == loser.nickname {
             self.victoryImageView.image = UIImage(named: "DEADViewScreen")
+            self.loser = currentUser
         } else {
             self.victoryImageView.image = UIImage(named: "tutorial")
         }
@@ -63,6 +65,10 @@ class VictoryViewController: UIViewController {
     // MARK: - Actions
     
     @IBAction func playAgainButtonTapped(sender: AnyObject) {
+        guard let currentUser = UserController.sharedController.currentUser else { return }
+        if currentUser == self.loser {
+            performSegueWithIdentifier("toRematch", sender: self)
+        }
     }
     
     @IBAction func exitGameButtonTapped(sender: AnyObject) {
@@ -75,11 +81,9 @@ class VictoryViewController: UIViewController {
     override func prepareForSegue(segue: UIStoryboardSegue, sender: AnyObject?) {
         if segue.identifier == "toRematch" {
             guard let destinationViewController = segue.destinationViewController as? SetUpDuelViewController else { return }
-            guard let winner = winner,
-                loser = loser,
-                winnerID = winner.id,
-                loserID = loser.id else { return }
-            DuelController.createDuel(loserID, opponentID: winnerID) { (success, duel) in
+            guard let loser = loser,
+                    loserID = loser.id else { return }
+            DuelController.createDuel(loserID, opponentID: nil) { (success, duel) in
                 if success == true {
                     guard let duel = duel else { return }
                     destinationViewController.updateWithDuel(duel)
